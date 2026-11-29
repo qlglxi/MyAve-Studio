@@ -1,0 +1,30 @@
+/*
+ * 渲染层全局基线（P2-T04 收尾 / 黑边修复）。
+ *
+ * 为什么需要这个文件：
+ *   浏览器对 <body> 默认带 8px margin。之前没有抹掉它，body 外面那 8px 就露出
+ *   BrowserWindow 的 backgroundColor —— 那是纯黑，于是整个窗口四周出现一圈黑边框。
+ *   修这一条要两处一起：主进程把窗口底色改成主题亮底（src/main/window.ts），
+ *   渲染层再把 margin/padding 归零、并把 html/body 的底色补成 --myave-bg。
+ *
+ * 规矩：本文件只用 --myave-* 令牌，不写任何字面色值（唯一定义处 = ../theme/tokens.css）。
+ * 这里只管"地基"，不管组件外观；组件样式各自的 <style scoped> 里。
+ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  /* 亮底 / 暗底跟着主题令牌走：MyGO 下是 #f5f6fa，Mujica 下是 #15121c */
+  background: var(--myave-bg);
+  color: var(--myave-text);
+  font-family: var(--myave-font-body);
+  font-size: var(--myave-text-base);
+  line-height: var(--myave-leading-body);
+}
+
+/* Vue 挂载点铺满整个窗口，壳层骨架才有 100% 的高度可用 */
+#app {
+  height: 100%;
+}

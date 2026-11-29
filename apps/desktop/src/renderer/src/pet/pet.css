@@ -1,0 +1,344 @@
+/*
+ * 桌宠窗口的样式（DP-01）。
+ *
+ * 红线：**这一版不画角色、不定配色**。
+ *   所有颜色/字体都走 --myave-* 令牌（唯一定义处在 ../theme/tokens.css，DP-01 一个字节都没改它），
+ *   占位块用中性灰 + 主色描边走一圈，保证"看得见一个东西在屏幕上"，同时不冒充任何立绘。
+ *
+ * 透明窗口的成立条件（两处缺一不可）：
+ *   1. 主进程侧 BrowserWindow({ transparent: true })；
+ *   2. 这里 html / body / 根容器的 background 必须是 transparent。
+ *   少写第 2 条，透明窗口就会变成一块不透明的黑/白方块。
+ */
+
+/* 令牌与字体（只读引用，不重定义任何色值） */
+@import '../theme/tokens.css';
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  /* 透明窗口的关键一句 */
+  background: transparent;
+  overflow: hidden;
+  /* 桌宠窗口不抢焦点，也不该有文字选中 / 拖拽的默认行为 */
+  user-select: none;
+  cursor: default;
+  font-family: var(--myave-font-body);
+  color: var(--myave-text);
+}
+
+#pet-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+/*
+ * 占位卡片：只有一圈虚线描边 + 圆角，只是"这里有东西"，不是形象设计。
+ * 底的演进：surface 82%（看着就是一块不透明白方块）→ surface 8% → 现在**完全透明**。
+ * 为什么不留那 8%：留着就永远说不清"透明窗口到底成没成"；归零之后，面板里透出来的每一像素
+ * 都是桌面本身，一眼就能验明"窗口真的是透的，里面只有一个虚线占位框"。
+ * 虚线颜色仍走现成令牌 --myave-line（面板描边），没有新色值。
+ */
+.pet-placeholder {
+  width: calc(100% - var(--myave-space-5));
+  height: calc(100% - var(--myave-space-5));
+  box-sizing: border-box;
+  border-radius: var(--myave-radius);
+  /* 关键一句：面板底 = 全透明（不再是 8% 的 surface 混色） */
+  background: transparent;
+  border: 1px dashed var(--myave-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--myave-space-4);
+  padding: var(--myave-space-5);
+  text-align: center;
+}
+
+/* 有立绘时：收起虚线框与占位留白，让透明 PNG 直接站在窗口里 */
+.pet-placeholder:has(.pet-figure:not([hidden])) {
+  border: none;
+  padding: 0;
+  justify-content: flex-end;
+}
+
+.pet-figure {
+  width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.22));
+  animation: pet-breathe 4.2s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@keyframes pet-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.008);
+  }
+}
+
+/*
+ * [hidden] 在本块上不生效的坑：类选择器里写了 display:flex，会盖掉浏览器默认的
+ * [hidden]{display:none}。结果就是 —— 立绘已经换上去了，脚下那个「占位」虚线圈还赖着不走
+ * （2026-11-25 截图核对时发现）。这一条专门把隐藏态收干净。
+ */
+.pet-placeholder__disc[hidden] {
+  display: none;
+}
+
+/* 圆形占位块：中性灰虚线圈（不画脸、不画角色） */
+.pet-placeholder__disc {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px dashed var(--myave-text-soft);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--myave-text-soft);
+  font-size: var(--myave-text-xs);
+  line-height: var(--myave-leading-tight);
+}
+
+.pet-placeholder__text {
+  margin: 0;
+  font-size: var(--myave-text-sm);
+  line-height: var(--myave-leading-body);
+  color: var(--myave-text);
+}
+
+.pet-placeholder__note {
+  margin: 0;
+  font-size: var(--myave-text-xs);
+  line-height: var(--myave-leading-tight);
+  color: var(--myave-text-soft);
+}
+
+/*
+ * 面板底透明之后，文字得自己带一点"托底"，否则压到花哨的桌面上会飘。
+ * 做法：给**文字本身**一圈极淡的同主题底色光晕（不是给整块面板加底！面板底仍是 transparent）。
+ * 光晕色 = --myave-bg 的 65% 混透明（现成令牌，没发明颜色）：
+ *   MyGO（桌宠固定这套）底色是亮的 #f5f6fa，深色字 → 亮晕，暗桌面/暗壁纸上反而更清楚；
+ *   暗底主题下自动反过来变成暗晕，包住亮字 —— 两套主题都不用改这一行。
+ * text-shadow 会被里面的字继承，所以占位圆里的"占位"两个字也一起有托底。
+ */
+.pet-placeholder__text,
+.pet-placeholder__note,
+.pet-placeholder__disc {
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--myave-bg) 65%, transparent);
+}
+
+/* ── DP-04 台词气泡 ─────────────────────────────────────────────
+ * 只在本体上开 pointer-events，其余区域仍然穿透（否则桌宠窗口会挡住桌面点击）。
+ * 颜色全部走令牌，没有字面色值。
+ */
+.pet-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pet-bubble {
+  pointer-events: auto;
+  max-width: 280px;
+  margin: 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--myave-primary);
+  border-radius: var(--myave-radius);
+  background: var(--myave-surface);
+  box-shadow: var(--myave-shadow-pop);
+  cursor: pointer;
+}
+
+.pet-bubble[hidden] {
+  display: none;
+}
+
+.pet-bubble__text {
+  margin: 0;
+  font-size: var(--myave-text-sm);
+  line-height: var(--myave-leading-body);
+  color: var(--myave-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pet-bubble__meta {
+  margin: 4px 0 0;
+  font-size: var(--myave-text-xs);
+  color: var(--myave-text-soft);
+}
+/* DP-05：占位块要能拖、能右键，所以这里单独打开指针事件（其余区域仍透明穿透） */
+.pet-placeholder {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.pet-placeholder:active {
+  cursor: grabbing;
+}
+
+/* 右键菜单 */
+.pet-menu {
+  position: fixed;
+  z-index: 10;
+  min-width: 170px;
+  padding: 4px;
+  border: 1px solid var(--myave-line);
+  border-radius: var(--myave-radius-sm);
+  background: var(--myave-surface);
+  box-shadow: var(--myave-shadow-pop);
+  pointer-events: auto;
+}
+
+.pet-menu__item {
+  display: block;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--myave-radius-sm);
+  background: transparent;
+  color: var(--myave-text);
+  font-family: var(--myave-font-body);
+  font-size: var(--myave-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pet-menu__item:hover {
+  background: var(--myave-surface-2);
+}
+
+/* ── 桌宠内聊天条（2026-11-19） ────────────────────────────────
+ * 占位区下面那条能直接打字的输入框：在桌宠窗口里就能聊，不用开主窗口。
+ *
+ * 三条约束：
+ *   1. 窗口是透明的 —— 聊天条必须自带面板底色（--myave-surface），否则字飘在桌面上；
+ *   2. 只有聊天条自己开 pointer-events，其它区域继续穿透（拖拽/右键在立绘上，聊天条不抢）；
+ *   3. 立绘区让位：有聊天条时占位块不再吃满高度，改为 flex:1 收缩，Q 版不至于被顶出窗口。
+ */
+.pet-placeholder:has(~ .pet-chat) {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+}
+
+.pet-chat {
+  pointer-events: auto;
+  flex: 0 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 8px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pet-chat__reply {
+  margin: 0;
+  max-height: 84px;
+  overflow-y: auto;
+  padding: 6px 9px;
+  border: 1px solid var(--myave-primary);
+  border-radius: var(--myave-radius-sm);
+  background: var(--myave-surface);
+  box-shadow: var(--myave-shadow-pop);
+  color: var(--myave-text);
+  font-size: var(--myave-text-xs);
+  line-height: var(--myave-leading-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
+.pet-chat__reply[hidden] {
+  display: none;
+}
+
+.pet-chat__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--myave-line);
+  border-radius: 999px;
+  background: var(--myave-surface);
+  box-shadow: var(--myave-shadow-pop);
+}
+
+/* 输入框：透明窗口下必须自己能接键盘，所以 user-select 放开 */
+.pet-chat__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--myave-text);
+  font-family: var(--myave-font-body);
+  font-size: var(--myave-text-sm);
+  line-height: var(--myave-leading-tight);
+  user-select: text;
+  cursor: text;
+}
+
+.pet-chat__input::placeholder {
+  color: var(--myave-text-soft);
+}
+
+.pet-chat__input:disabled {
+  color: var(--myave-text-soft);
+}
+
+.pet-chat__send {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: var(--myave-primary);
+  color: var(--myave-surface);
+  font-family: var(--myave-font-body);
+  font-size: var(--myave-text-xs);
+  line-height: var(--myave-leading-tight);
+  cursor: pointer;
+}
+
+.pet-chat__send:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pet-chat__hint {
+  margin: 0;
+  padding: 0 4px;
+  color: var(--myave-danger, var(--myave-text-soft));
+  font-size: var(--myave-text-xs);
+  line-height: var(--myave-leading-tight);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--myave-bg) 65%, transparent);
+}
+
+.pet-chat__hint[hidden] {
+  display: none;
+}

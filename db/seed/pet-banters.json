@@ -1,0 +1,145 @@
+{
+  "_format": "myave-pet-banters",
+  "_version": 1,
+  "_note": "两只桌宠互相吐槽的台词池（DP-09）。**全部为原创二创台词，不是官方台词**，仅供本项目自用；引用/改编请自行判断。",
+  "characters": {
+    "anon": "千早爱音",
+    "sakiko": "丰川祥子"
+  },
+  "scenes": {
+    "idle": "长时间没有操作",
+    "task-done": "一次出图任务完成",
+    "hourly": "整点",
+    "late-night": "深夜（23 点后）"
+  },
+  "banters": [
+    {
+      "id": "b01",
+      "scene": "idle",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "喂——你那边也静得太过分了吧？说句话呀。",
+      "toLine": "……我在等你先说完。"
+    },
+    {
+      "id": "b02",
+      "scene": "idle",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "你已经盯着空白画布三分钟了。",
+      "toLine": "我在构思！构思这种事需要气氛的啦！"
+    },
+    {
+      "id": "b03",
+      "scene": "idle",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "主人好像把我们忘在这儿了。",
+      "toLine": "那就安静地待着。总比被他一直点来点去好。"
+    },
+    {
+      "id": "b04",
+      "scene": "idle",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "你的裙摆压到我的线稿了。",
+      "toLine": "哪有——啊，真的压到了，抱歉抱歉！"
+    },
+    {
+      "id": "b05",
+      "scene": "task-done",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "画完啦！你看这张，光是不是很漂亮？",
+      "toLine": "光是不错。构图再往回收一点会更好。"
+    },
+    {
+      "id": "b06",
+      "scene": "task-done",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "这次居然一次就过了。",
+      "toLine": "什么叫居然！我本来就很可靠好不好！"
+    },
+    {
+      "id": "b07",
+      "scene": "task-done",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "成功！要不要让主人夸我们两句？",
+      "toLine": "……不用。做完了就是做完了。"
+    },
+    {
+      "id": "b08",
+      "scene": "task-done",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "图存好了。别又忘了把工作流也留着。",
+      "toLine": "知道啦，你比我妈还啰嗦。"
+    },
+    {
+      "id": "b09",
+      "scene": "hourly",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "整点报时——现在是认真工作的时间哦。",
+      "toLine": "你手上那杯饮料已经放了两个小时了。"
+    },
+    {
+      "id": "b10",
+      "scene": "hourly",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "又是一小时。",
+      "toLine": "所以呢？要不要一起伸个懒腰？"
+    },
+    {
+      "id": "b11",
+      "scene": "hourly",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "时间过得好快啊……我们是不是该提醒主人歇一下？",
+      "toLine": "提醒归提醒。别用那种吵死人的语气。"
+    },
+    {
+      "id": "b12",
+      "scene": "hourly",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "整点了。你刚才说要整理的那堆文件呢？",
+      "toLine": "……下一小时一定。"
+    },
+    {
+      "id": "b13",
+      "scene": "late-night",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "都这个点了，主人还不睡吗……",
+      "toLine": "劝过一次就够了。剩下的他自己决定。"
+    },
+    {
+      "id": "b14",
+      "scene": "late-night",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "你的声音小了。困了？",
+      "toLine": "才没有！我只是……在节省体力。"
+    },
+    {
+      "id": "b15",
+      "scene": "late-night",
+      "from": "anon",
+      "to": "sakiko",
+      "fromLine": "深夜适合画那种安静一点的图，对吧？",
+      "toLine": "适合睡觉。"
+    },
+    {
+      "id": "b16",
+      "scene": "late-night",
+      "from": "sakiko",
+      "to": "anon",
+      "fromLine": "灯开着，别把眼睛熬坏了。",
+      "toLine": "……你居然会关心人。"
+    }
+  ]
+}

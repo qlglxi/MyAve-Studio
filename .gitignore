@@ -1,0 +1,12 @@
+node_modules/
+out/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+*.db
+*.db-*
+.env
+.env.*
+secrets.bin
+catalog/
+apps/desktop/release/

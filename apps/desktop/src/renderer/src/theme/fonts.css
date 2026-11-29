@@ -1,0 +1,45 @@
+/*
+ * 随应用一起打包的字体（P2-T04 收尾，主人 2026-10-09 圈定「方案 C · 柔和圆体」）。
+ *
+ * 来源与许可：
+ *   - Noto Sans SC Regular   子集，来自 @fontsource/noto-sans-sc（SIL Open Font License 1.1，OFL）
+ *   - M PLUS Rounded 1c Regular 子集，来自 @fontsource/m-plus-rounded-1c（SIL Open Font License 1.1，OFL）
+ *   - JetBrains Mono Regular 子集，来自 @fontsource/jetbrains-mono（SIL Open Font License 1.1，OFL）
+ *   三款都是 OFL 许可，可以随应用分发（主人已确认）；文件放在同目录的 fonts/ 下。
+ *   说明：这里放的是**子集**（常用字 + 拉丁 + 假名），总共约 2MB；
+ *   全套中文字体单个就十几兆，所以只带子集，够界面用。
+ *
+ * 换字体时【两处一起改】：
+ *   1. 本文件（@font-face 的 src 与 font-family 名）
+ *   2. src/renderer/src/theme/tokens.css 里的 --myave-font-body / --myave-font-display / --myave-font-mono
+ *   另外本目录 fonts/ 里的 .woff2 文件名要对得上 src 路径。
+ *
+ * font-display: swap —— 字体没就绪时先用本机兜底字体显示，不会白屏、不会闪空白。
+ */
+
+/* 正文中文优先这一款：简体字形正，看着干净 */
+@font-face {
+  font-family: "Noto Sans SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/noto-sans-sc-400.woff2") format("woff2");
+}
+
+/* 标题与日文：圆润，是主人圈定的"柔和圆体"那一套的灵魂 */
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/mplus-rounded-1c-400.woff2") format("woff2");
+}
+
+/* 数字 / 代码 / 时间轴：等宽，数字能对齐 */
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-400.woff2") format("woff2");
+}

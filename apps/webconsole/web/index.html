@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="mygo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyAve Studio · 台词剧情库控制台</title>
+<link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.2" y="4.6" width="17.6" height="14.8" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.8v14.4M16 4.8v14.4M3.4 9.4h4.4M3.4 14.6h4.4M16.2 9.4h4.4M16.2 14.6h4.4" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4.8 20c.6-3.9 3.6-6.2 7.2-6.2s6.6 2.3 7.2 6.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.9l6-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12.6h4l2.4-6 3.4 12 2.6-8 1.8 4h3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.2c3-.9 5.4-.9 8 .6 2.6-1.5 5-1.5 8-.6v13c-3-.9-5.4-.9-8 .6-2.6-1.5-5-1.5-8-.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5.8v13" stroke="currentColor" stroke-width="1.4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <div class="brand-text">
+        <strong>MyAve Studio</strong>
+        <span>台词剧情库 · Web 控制台</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <a class="nav-item" href="#/overview" data-view="overview"><svg><use href="#i-grid"/></svg><span>数据概览</span></a>
+      <a class="nav-item" href="#/search" data-view="search"><svg><use href="#i-search"/></svg><span>台词检索</span></a>
+      <a class="nav-item" href="#/episodes" data-view="episodes"><svg><use href="#i-film"/></svg><span>剧集浏览</span></a>
+      <a class="nav-item" href="#/characters" data-view="characters"><svg><use href="#i-user"/></svg><span>角色档案</span></a>
+      <a class="nav-item" href="#/favorites" data-view="favorites"><svg><use href="#i-star"/></svg><span>我的收藏</span></a>
+      <a class="nav-item" href="#/system" data-view="system"><svg><use href="#i-pulse"/></svg><span>系统状态</span></a>
+    </nav>
+
+    <div class="side-foot">
+      <button class="theme-btn" id="themeBtn" type="button" title="切换 MyGO / Ave Mujica 主题">
+        <svg class="ico-sun"><use href="#i-sun"/></svg>
+        <svg class="ico-moon"><use href="#i-moon"/></svg>
+        <span id="themeLabel">MyGO 白天</span>
+      </button>
+      <div class="side-meta">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">正在连接服务…</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">数据概览</div>
+      <div class="topbar-right">
+        <div class="quick-search">
+          <svg><use href="#i-search"/></svg>
+          <input id="quickSearch" type="search" placeholder="搜索台词，回车跳转（按 / 聚焦）" autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+      </div>
+    </header>
+    <section class="view" id="view"></section>
+  </main>
+</div>
+
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  桌宠窗口的独立渲染入口（DP-01）。
+  独立于主窗口的 index.html：主窗口那套 Vue + 路由不该为了一块占位块被拉起来，
+  而且窗口参数（透明 / 无边框 / 置顶 / 不占任务栏 / 不抢焦点）全在主进程侧，
+  渲染层这一版只负责"画一块占位"。
+
+  为什么这里**不**调 bootstrapTheme()：
+  主题偏好存在 localStorage 的 'myave.theme' 里，桌宠与主窗口是两个窗口；
+  当前不做跨窗口同步（那要新开 IPC，DP-01 红线不许），所以桌宠固定用 MyGO（明亮）那套令牌，
+  保证第一帧就是确定的颜色。主题同步留给后续任务（见 README 偏差登记）。
+
+  为什么 <html>/<body> 要显式 background: transparent：
+  BrowserWindow 的 transparent: true 只是"允许透明"，真正决定画面的是 CSS；
+  少写这一句，"透明窗口"就变成一块黑底或白底。
+-->
+<html lang="zh-CN" data-theme="mygo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- CSP 与主窗口一致：桌面宠不放行任何远程脚本 / 远程连接 -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ws: wss:"
+    />
+    <title>MyAvePet</title>
+  </head>
+  <body>
+    <div id="pet-root"></div>
+    <script type="module" src="/src/pet/main.ts"></script>
+  </body>
+</html>

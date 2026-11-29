@@ -1,0 +1,187 @@
+/*
+ * MyAve Studio 设计令牌（P2-T04 定稿）。
+ *
+ * 2026-10-09 主人已给基色并授权混合，令牌据此定稿；同日主人圈定字体为「方案 C · 柔和圆体」，
+ * 三款字体（Noto Sans SC / M PLUS Rounded 1c / JetBrains Mono）已随应用打包，见 ./fonts.css。
+ *   主人给的基色：#FF8899 暖粉 / #77BBDD 天蓝 / #7799CC 雾蓝紫（见下方「共用品牌色」）；
+ *   两边 logo 配色：MyGO 主 #5a6fe0 / 强调 #ff8ab6 / 亮底 #f5f6fa / 墨 #1b1c2e，
+ *                   Ave Mujica 主 #6b4f8c / 强调 #c84b7e / 金 #c9a96b / 暗底 #15121c / 墨 #eaeaf0。
+ *   两套主题的取值由主人给的基色 + logo 配色混合而来，**一个字节都不许在组件里另写颜色**。
+ *
+ * 规矩（P2-T04 红线）：
+ *   1. 组件里只允许出现 var(--myave-*)，不许再写十六进制颜色；本文件是唯一定义处。
+ *   2. 切换主题 = 只换 <html> 上的 data-theme 属性值，不重建 DOM、不刷新页面。
+ *   3. 字体栈由主人 2026-10-09 圈定为「方案 C · 柔和圆体」，要换就改这里的 --myave-font-* + ./fonts.css。
+ *   4. 字体只放子集（约 2MB，OFL 许可，可随包分发），不塞整套中文字体（单个十几兆）。
+ *
+ * 用法：
+ *   <html data-theme="mygo">   <- 明亮，默认
+ *   <html data-theme="mujica"> <- 暗黑
+ *   渲染层由 src/renderer/src/theme/index.ts 负责设置这个属性（loadTheme / applyTheme）。
+ */
+
+/* ==========================================================================
+   一、共用品牌色 + 语义色 + 字体（两套主题都一样，所以放 :root）
+   ========================================================================== */
+
+:root {
+  /* 主人给的三个基色 —— 品牌锚点，两套主题都从这里取血 */
+  --myave-pink: #ff8899; /* 暖粉 */
+  --myave-sky: #77bbdd; /* 天蓝 */
+  --myave-haze: #7799cc; /* 雾蓝紫 */
+
+  /* 语义色（两主题共用）：桌宠四态直接复用 —— idle→info、working→sky、error→danger、success→success */
+  --myave-success: #3fbf6f;
+  --myave-warning: #e8b23a;
+  --myave-danger: #e0565b;
+
+  /*
+   * 字体令牌（2026-10-09 主人圈定「方案 C · 柔和圆体」）：
+   *   正文中文优先 Noto Sans SC（简体字形正），标题与日文走 M PLUS Rounded 1c（圆润），
+   *   数字 / 代码 / 时间轴走 JetBrains Mono（等宽，数字能对齐）。
+   *   这三款已经**随应用打包**（子集，共约 2MB），@font-face 定义在 ./fonts.css，
+   *   字体文件在 ./fonts/ 下 —— 换字体时改这里的字体栈 + fonts.css 两处。
+   *   后面挂的 PingFang SC / Microsoft YaHei / system-ui 是本机兜底：
+   *   子集里没有的生僻字会落到它们身上，不会变成方框。
+   */
+  --myave-font-body: "Noto Sans SC", "M PLUS Rounded 1c", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --myave-font-display: "M PLUS Rounded 1c", "Noto Sans SC", system-ui, sans-serif;
+  --myave-font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+
+  /* 尺寸令牌（与主题无关，两套共用） */
+  --myave-space-1: 4px;
+  --myave-space-2: 8px;
+  --myave-space-3: 12px;
+  --myave-space-4: 16px;
+  --myave-space-5: 24px;
+  --myave-space-6: 32px;
+
+  --myave-text-xs: 12px;
+  --myave-text-sm: 13px;
+  --myave-text-base: 14px;
+  --myave-text-lg: 18px;
+  --myave-text-xl: 24px;
+
+  --myave-font-weight-normal: 400;
+  --myave-font-weight-medium: 500;
+
+  --myave-leading-tight: 1.35;
+  --myave-leading-body: 1.7;
+
+  /* 主题里没覆盖时的兜底值（正常情况下下面两套主题都会覆盖掉） */
+  --myave-primary-fg: #ffffff;
+  --myave-radius: 10px;
+  --myave-radius-sm: 6px;
+  --myave-shadow-card: none;
+  --myave-shadow-pop: none;
+  --myave-focus-ring: var(--myave-primary);
+
+  /*
+   * 聊天窗口（P4-T08 · LINE 式布局）。
+   * 取值全部由上面的基色/主题色派生，两套主题各自覆盖前景色（见下面两个块）。
+   *   --myave-chat-list     会话列表底（左侧竖列）
+   *   --myave-chat-canvas   消息流底（灰底，气泡才跳得出来）
+   *   --myave-chat-bubble-them  对方气泡
+   *   --myave-chat-bubble-me    我方气泡（LINE 里那个绿，这里用天蓝，仍然只走令牌）
+   *   --myave-chat-header   聊天页顶部条
+   */
+  --myave-chat-list: var(--myave-surface);
+  --myave-chat-canvas: var(--myave-surface-2);
+  --myave-chat-bubble-them: var(--myave-surface);
+  --myave-chat-bubble-them-fg: var(--myave-text);
+  --myave-chat-bubble-me: var(--myave-info);
+  --myave-chat-bubble-me-fg: #ffffff;
+  --myave-chat-header: var(--myave-primary);
+  --myave-chat-header-fg: #ffffff;
+  --myave-chat-time: var(--myave-text-soft);
+  --myave-chat-avatar: var(--myave-surface-2);
+}
+
+/* ==========================================================================
+   二、主题一：MyGO!!!!!（明亮，默认）
+   ========================================================================== */
+
+[data-theme='mygo'] {
+  /* 主色：主人给的雾蓝紫（MyGO logo 的蓝在这一套里让位给 info，免得两个蓝打架） */
+  --myave-primary: #7799cc;
+  --myave-primary-fg: #ffffff;
+  /* 强调色：主人给的暖粉 */
+  --myave-accent: #ff8899;
+  /* 信息色：主人给的天蓝 */
+  --myave-info: #77bbdd;
+
+  /* 底色取 logo 亮底，面板用纯白，第二层面板用一点点雾蓝紫 */
+  --myave-bg: #f5f6fa;
+  --myave-surface: #ffffff;
+  --myave-surface-2: #eceef5;
+
+  /* 正文取 logo 墨色；次级文字是雾蓝灰阶 */
+  --myave-text: #1b1c2e;
+  --myave-text-soft: #8b8fa3;
+  /* 分隔线：白底上的浅雾蓝灰 */
+  --myave-line: #e3e5ee;
+
+  /* MyGO 风格：亮底宽投影，轻、散、不脏 */
+  --myave-shadow-card: 0 1px 2px rgba(27, 28, 46, 0.05);
+  --myave-shadow-pop: 0 12px 28px -14px rgba(27, 28, 46, 0.4);
+
+  /* 圆角：明亮侧偏圆润 */
+  --myave-radius: 10px;
+  --myave-radius-sm: 6px;
+
+  /* 焦点环：键盘 Tab 时能看到（走主色，别用灰） */
+  --myave-focus-ring: var(--myave-primary);
+
+  /* 聊天（P4-T08）：亮底上我方气泡用天蓝、白字；对方气泡纯白带一圈浅线 */
+  --myave-chat-list: var(--myave-surface);
+  --myave-chat-canvas: #eef0f6;
+  --myave-chat-bubble-them: #ffffff;
+  --myave-chat-bubble-them-fg: #1b1c2e;
+  --myave-chat-bubble-me: var(--myave-info);
+  --myave-chat-bubble-me-fg: #ffffff;
+  --myave-chat-header: var(--myave-primary);
+  --myave-chat-header-fg: #ffffff;
+  --myave-chat-avatar: var(--myave-surface-2);
+}
+
+/* ==========================================================================
+   三、主题二：Ave Mujica（暗黑）
+   ========================================================================== */
+
+[data-theme='mujica'] {
+  /* 主色：logo 暗紫；强调色：logo 玫红；金是这一套的额外令牌（主人给的 logo 金） */
+  --myave-primary: #6b4f8c;
+  --myave-primary-fg: #ffffff;
+  --myave-accent: #c84b7e;
+  --myave-gold: #c9a96b;
+  --myave-info: #77bbdd;
+
+  --myave-bg: #15121c;
+  --myave-surface: #1f1b2a;
+  --myave-surface-2: #2a2438;
+
+  /* 墨色反过来用：暗底上取 logo 墨 #eaeaf0 */
+  --myave-text: #eaeaf0;
+  --myave-text-soft: #9a95ab;
+  --myave-line: #322b40;
+
+  /* Ave Mujica 风格：暗底重投影，深、聚、有台子感；圆角收一点，更硬朗 */
+  --myave-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --myave-shadow-pop: 0 14px 34px -14px rgba(0, 0, 0, 0.9);
+
+  --myave-radius: 8px;
+  --myave-radius-sm: 5px;
+
+  --myave-focus-ring: var(--myave-gold);
+
+  /* 聊天（P4-T08）：暗底上消息区再压一层，对方气泡用面-2，我方气泡天蓝配深墨字（暗底白字太刺眼） */
+  --myave-chat-list: var(--myave-surface);
+  --myave-chat-canvas: #15121c;
+  --myave-chat-bubble-them: var(--myave-surface-2);
+  --myave-chat-bubble-them-fg: var(--myave-text);
+  --myave-chat-bubble-me: var(--myave-info);
+  --myave-chat-bubble-me-fg: #15121c;
+  --myave-chat-header: var(--myave-primary);
+  --myave-chat-header-fg: var(--myave-text);
+  --myave-chat-avatar: var(--myave-surface-2);
+}

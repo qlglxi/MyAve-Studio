@@ -1,0 +1,88 @@
+# electron-builder 打包配置（P2-T01 建，2026-10-13 补齐打包前置）
+#
+# 跑法（盘符会变，按本机实际盘符取 node；本机现在是 D:）：
+#     cd <工作区>\apps\desktop
+#     & '<盘符>:\toolchain\node\npm.cmd' run build        # dist 不会自动 build，先出 out/
+#     & '<盘符>:\toolchain\node\npm.cmd' run dist         # 出安装包（nsis）
+#     & '<盘符>:\toolchain\node\npm.cmd' exec --yes --package=electron-builder -- electron-builder --config electron-builder.yml --dir
+#                                                          # 只出免安装目录，验路径更快
+#
+# 打包前置三件事（2026-10-13 核对）：
+#   ① schema.sql 进 extraResources（本文件第 36 行）；
+#   ② better-sqlite3 原生模块 asarUnpack（第 30 行）；
+#   ③ 打包版库路径落 <userData>/myave.db —— 代码里已就位（src/main/data-paths.ts 的 resolveDbFile 打包分支）。
+#
+# 尚未做（等主人发话）：应用图标、代码签名、自动更新。
+# 首版边界（PRD 4.2）：模型权重不随包分发、无账号、无云同步。
+
+appId: studio.myave.desktop
+productName: MyAve Studio
+copyright: MyAve Studio（粉丝向非商业项目）
+
+directories:
+  buildResources: resources
+  output: release
+
+# 只打构建产物，不打源码 / 开发依赖 / sourcemap
+files:
+  - out/main/**
+  - out/preload/**
+  - out/renderer/**
+  - package.json
+  - "!**/*.map"
+  - "!**/*.ts"
+
+asar: true
+
+# 原生模块必须解包到 app.asar 外面：better-sqlite3 的 .node 是二进制，
+# 在 asar 里 require 不进来（打包版会直接起不来）。
+asarUnpack:
+  - "**/node_modules/better-sqlite3/**/*.node"
+
+# db/schema.sql 是**唯一真相源**，必须随包分发到 <resourcesPath>/db/schema.sql ——
+# src/main/data-paths.ts 的 resolveSchemaFile() 打包分支正是按这个路径找；
+# 找不到就回落仓库路径，真装机上没有仓库 → 数据层会抛明确错误。
+# db/seed 同理：装出来的应用没人替它跑 Python 的 db/seed_*.py，
+# 不带上这两份 JSON，首次启动播种就没数据可用（实测装完是空库）。
+extraResources:
+  # 内置背景图（P2-T06）：两套默认图位必须随包分发 —— 真装机上没有仓库目录，
+  # 不带上的话打包版一打开背景图区就两个"缺图占位"。
+  # 落点 <resourcesPath>/assets/theme，与 src/main/data-paths.ts 的
+  # resolveBuiltinBackgroundDir() 打包分支一致。现在里面是 Pillow 占位图，
+  # P6-T03 主人出正式图后同名覆盖即可（代码不用改）。
+  - from: assets/theme
+    to: assets/theme
+    filter:
+      - "*.png"
+      - "*.jpg"
+      - "*.webp"
+  - from: ../../db/schema.sql
+    to: db/schema.sql
+  - from: ../../db/seed
+    to: db/seed
+    filter:
+      - "*.json"
+# TODO(主人拍板): 模型权重不随包分发（PRD 4.2）；
+#   未来大文件一律走 extraResources + 首次启动下载，不进安装包
+
+win:
+  target:
+    - nsis
+  # TODO(主人拍板): 应用图标未定。落图后放 resources/icon.ico，再取消下面一行注释
+  # icon: resources/icon.ico
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+
+mac:
+  target:
+    - dmg
+  category: public.app-category.entertainment
+
+linux:
+  target:
+    - AppImage
+  category: AudioVideo

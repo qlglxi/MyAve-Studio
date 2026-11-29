@@ -1,0 +1,11 @@
+/*
+ * 老路径的转发文件（P2-T04）。
+ *
+ * 令牌实体已经搬到 src/renderer/src/theme/tokens.css（与切换逻辑 theme/index.ts 放一起，
+ * 分层目录骨架见 docs/arch/01-layering.md）。这里只做 @import 转发，
+ * 免得后来的人按 P2-T01 的老路径 import 拿到一个空文件、以为是令牌没生效。
+ *
+ * 改令牌请改 theme/tokens.css，**不要**在本文件里写任何色值。
+ */
+
+@import '../theme/tokens.css';

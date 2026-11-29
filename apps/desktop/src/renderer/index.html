@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  默认落在 MyGO（明亮）那套主题上（P2-T04）。
+  这里写死 data-theme="mygo" 是为了"第一帧就是对的颜色"：
+  渲染层起来之前浏览器已经按这套令牌上色了，不会先闪一下别的主题。
+  上次选的那套由 src/renderer/src/theme/index.ts 的 bootstrapTheme() 在 mount 之前贴回来。
+-->
+<html lang="zh-CN" data-theme="mygo">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      CSP：壳层不放行任何远程脚本 / 远程连接。
+      以后要联网一律走主进程的 gateway 层，不在渲染层直接发请求。
+      ws: 是 electron-vite 开发模式热更新要用的。
+      myave-bg: / myave-audio: / myave-output: / myave-shot: 是四个媒体自定义协议
+      （P2-T06 背景图 / P2-T07 背景音乐 / P5-T03 出图结果 / P3-T03 台词画面）。
+      **这一项漏了会怎样**：主进程那边协议一切正常（net.fetch 200 + 正确 content-type），
+      但渲染层的 <img>/<audio> 会被 CSP 拦下，界面上就是"选了图也看不到 / 选了曲也放不响" ——
+      单元自检和 IPC 自检都发现不了，只有点真界面才暴露
+      （2026-10-13 由 scripts/backgrounds-probe.cjs 的 CDP 日志 blocked=csp 定位）。
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: myave-bg: myave-output: myave-shot:; media-src 'self' myave-audio:; font-src 'self' data:; connect-src 'self' ws: wss:"
+    />
+    <title>MyAve Studio</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
